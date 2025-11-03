@@ -15,7 +15,7 @@ enum MediaType {
 }
 
 protocol AlbumService {
-    func setAlbumOptions(mediaType: PHAssetMediaType)
+    func getContents(mediaType: PHAssetMediaType)
     func getAlbum(albumType: PHAssetCollectionType)
     func requestAlbumAccess()
 }

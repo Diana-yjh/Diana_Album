@@ -8,11 +8,12 @@
 import UIKit
 import RxSwift
 
-final class MainViewController: UIViewController, AppViewController {
-    var viewModel = MainViewModel()
+final class MainViewController: UIViewController, BaseViewController, UIViewControllerTransitioningDelegate {
+    var viewModel: MainViewModel
     var disposeBag = DisposeBag()
     
     private var albumInfos = [AlbumInfo]()
+    
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         let itemSize = (view.bounds.width - 3 * 4) / 4
@@ -31,6 +32,15 @@ final class MainViewController: UIViewController, AppViewController {
         
         return collectionView
     }()
+    
+    init(viewModel: MainViewModel = MainViewModel()) {
+        self.viewModel = viewModel
+        super.init(nibName: nil, bundle: nil)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -51,11 +61,11 @@ final class MainViewController: UIViewController, AppViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         
-        viewModel.checkAlbumAccessOK()
+        viewModel.checkAlbumAccess()
     }
     
     @objc private func appWillEnterForeground() {
-        viewModel.checkAlbumAccessOK()
+        viewModel.checkAlbumAccess()
     }
     
     func setUI() {
@@ -76,7 +86,7 @@ final class MainViewController: UIViewController, AppViewController {
             .observe(on: MainScheduler.instance)
             .bind(onNext: { [weak self] isAuth in
                 if isAuth {
-                    self?.viewModel.setAlbumOptions(mediaType: .image)
+                    self?.viewModel.loadAlbum(mediaType: .image, targetSize: CGSize(width: 200, height: 200))
                 } else {
                     print("권한 거절")
                     self?.showAlbumAccessAlert()
@@ -129,5 +139,22 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
         cell.configure(with: albumInfos[indexPath.item])
         
         return cell
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard let cell = collectionView.cellForItem(at: indexPath) else { return }
+        let albumInfo = albumInfos[indexPath.item]
+        
+        let detailVC = DetailContentViewController(viewModel: .init(albumInfo: albumInfo))
+        detailVC.modalPresentationStyle = .custom
+        
+        // referenceView: 애니메이션 원점이 될 뷰
+        let referenceView = cell.contentView
+        
+        let config = TransitionConfiguration()
+        let transition = CustomTransition(config: config, referenceView: referenceView)
+        detailVC.transitioningDelegate = transition
+        
+        present(detailVC, animated: true, completion: nil)
     }
 }
