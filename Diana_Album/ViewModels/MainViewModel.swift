@@ -13,22 +13,42 @@ import UIKit
 final class MainViewModel {
     private let permissionManager = AlbumPermissionManager()
     private let albumFetcher = AlbumFetcher()
-
+    
     var albumAuthorizationOK: PublishRelay<Bool> { permissionManager.authorizationStatus }
     var albumContents: PublishRelay<[AlbumInfo]> = PublishRelay()
-
+    
     private let disposeBag = DisposeBag()
     
-    var selectedCell: AlbumCell?
-    var selectedCellImageViewSnapshot: UIView?
-
+    private var currentOffset = 0
+    private let pageSize = 50
+    private var isLoading = false
+    
     func checkAlbumAccess() {
         permissionManager.checkPermission()
     }
-
+    
     func loadAlbum(mediaType: PHAssetMediaType, targetSize: CGSize) {
-        albumFetcher.fetchAlbumContents(mediaType: mediaType, targetSize: targetSize)
-            .bind(to: albumContents)
+        guard !isLoading else { return }
+        isLoading = true
+        
+        albumFetcher.fetchAlbumContents(mediaType: mediaType, targetSize: targetSize, offset: currentOffset, limit: pageSize)
+            .subscribe(onNext: { [weak self] newItems in
+                guard let self = self else { return }
+                
+                if !newItems.isEmpty {
+                    self.albumContents.accept(newItems)
+                    self.currentOffset += newItems.count
+                }
+                
+                self.isLoading = false
+            }, onError: { [weak self] _ in
+                self?.isLoading = false
+            })
             .disposed(by: disposeBag)
+    }
+    
+    func resetAlbum() {
+        currentOffset = 0
+        isLoading = false
     }
 }

@@ -54,7 +54,7 @@ extension CustomTransition: UIViewControllerTransitioningDelegate {
         return nil
     }
     
-    // ViewController present, presentation 프로세스 초기화
+    // Presented: 표시 될 ViewController, Presenting: 표시를 요청한 ViewController
     func presentationController(forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController) -> UIPresentationController? {
         let presentationController = UIPresentationController(
             presentedViewController: presented,
@@ -65,6 +65,7 @@ extension CustomTransition: UIViewControllerTransitioningDelegate {
             target: self,
             action: #selector(handlePanGesture(_:))
         )
+        
         presented.view.addGestureRecognizer(panGestureRecognizer)
         
         self.presentationController = presentationController
@@ -74,26 +75,34 @@ extension CustomTransition: UIViewControllerTransitioningDelegate {
     
     @objc
     private func handlePanGesture(_ gestureRecognizer: UIPanGestureRecognizer) {
-        guard let presentedVC = presentationController?.presentedViewController else {
+        guard let presentedViewController = presentationController?.presentedViewController else {
             return
         }
         
         switch gestureRecognizer.state {
         case .changed:
-            let translation = gestureRecognizer.translation(in: presentedVC.view)
-            currentTranslationY = abs(translation.y)
-            presentedVC.view.transform = CGAffineTransform(translationX: 0, y: translation.y)
-            gestureRecognizer.setTranslation(translation, in: presentedVC.view)
+//            let translation = gestureRecognizer.translation(in: presentedViewController.view)
+//            currentTranslationY = abs(translation.y)
+//            presentedViewController.view.transform = CGAffineTransform(translationX: 0, y: translation.y)
+//            gestureRecognizer.setTranslation(translation, in: presentedViewController.view)
+            
+            let translation = gestureRecognizer.translation(in: presentedViewController.view)
+            // 아래로 끌 때만 적용하려면 translation.y > 0 체크
+            presentedViewController.view.transform = CGAffineTransform(translationX: 0, y: translation.y)
+            currentTranslationY = translation.y
+            // 다음 프레임은 이번 프레임 이후 이동만 받게 리셋
+            gestureRecognizer.setTranslation(.zero, in: presentedViewController.view)
+            
         case .ended, .cancelled:
-            presentedVC.view.alpha = 1
+            presentedViewController.view.alpha = 1
             if currentTranslationY > config.panGestureDismissThreshold {
-                presentedVC.dismiss(animated: true, completion: nil)
+                presentedViewController.dismiss(animated: true, completion: nil)
             }
             else {
                 currentTranslationY = 0
                 
                 UIView.animate(withDuration: 0.1) {
-                    presentedVC.view.transform = .identity
+                    presentedViewController.view.transform = .identity
                 }
             }
         default:

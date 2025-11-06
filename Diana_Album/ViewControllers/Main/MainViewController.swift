@@ -58,13 +58,8 @@ final class MainViewController: UIViewController, BaseViewController, UIViewCont
         )
     }
     
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        
-        viewModel.checkAlbumAccess()
-    }
-    
     @objc private func appWillEnterForeground() {
+        print("EnterForeground")
         viewModel.checkAlbumAccess()
     }
     
@@ -95,11 +90,13 @@ final class MainViewController: UIViewController, BaseViewController, UIViewCont
             .disposed(by: disposeBag)
         
         viewModel.albumContents
-            .bind(onNext: { [weak self] albumInfos in
-                self?.albumInfos = albumInfos
-                self?.collectionView.reloadData()
+            .bind(onNext: { [weak self] newItems in
+                guard let self = self else { return }
+                self.albumInfos.append(contentsOf: newItems) // append OK, 중복 없음
+                self.collectionView.reloadData()
             })
             .disposed(by: disposeBag)
+
     }
     
     private func showAlbumAccessAlert() {
@@ -156,5 +153,15 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
         detailVC.transitioningDelegate = transition
         
         present(detailVC, animated: true, completion: nil)
+    }
+    
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let offsetY = scrollView.contentOffset.y
+        let contentHeight = collectionView.contentSize.height
+        let frameHeight = scrollView.frame.size.height
+        
+        if offsetY > contentHeight - frameHeight * 2 { // 스크롤 하단 근처
+            viewModel.loadAlbum(mediaType: .image, targetSize: CGSize(width: 200, height: 200))
+        }
     }
 }
