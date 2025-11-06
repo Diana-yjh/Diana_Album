@@ -160,7 +160,7 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
         let contentHeight = collectionView.contentSize.height
         let frameHeight = scrollView.frame.size.height
         
-        if offsetY > contentHeight - frameHeight * 2 { // 스크롤 하단 근처
+        if offsetY > contentHeight - frameHeight * 1.2 { // 스크롤 하단 근처
             viewModel.loadAlbum(mediaType: .image, targetSize: CGSize(width: 200, height: 200))
         }
     }
