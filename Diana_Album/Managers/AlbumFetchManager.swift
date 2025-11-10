@@ -12,17 +12,14 @@ import UIKit
 final class AlbumFetcher {
     private let imageManager = PHCachingImageManager()
     
-    func fetchAlbumContents(mediaType: PHAssetMediaType,
-                            targetSize: CGSize,
-                            offset: Int,
-                            limit: Int) -> Observable<[AlbumInfo]> {
+    func fetchAlbumContents(targetSize: CGSize, offset: Int, limit: Int) -> Observable<[AlbumInfo]> {
         return Observable.create { observer in
             DispatchQueue.global().async {
                 let options = PHFetchOptions()
                 options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
                 options.fetchLimit = offset + limit // 전체 범위 가져오기
                 
-                let fetchResult = PHAsset.fetchAssets(with: mediaType, options: options)
+                let fetchResult = PHAsset.fetchAssets(with: options)
                 let startIndex = min(offset, fetchResult.count)
                 let endIndex = min(offset + limit, fetchResult.count)
                 
@@ -31,6 +28,7 @@ final class AlbumFetcher {
                 let imageOptions = PHImageRequestOptions()
                 imageOptions.isSynchronous = true
                 imageOptions.deliveryMode = .highQualityFormat
+                imageOptions.resizeMode = .exact
                 
                 let group = DispatchGroup()
                 
@@ -38,6 +36,8 @@ final class AlbumFetcher {
                     for i in startIndex..<endIndex {
                         let asset = fetchResult.object(at: i)
                         group.enter()
+                        
+                        
                         self.imageManager.requestImage(for: asset,
                                                        targetSize: targetSize,
                                                        contentMode: .aspectFill,
@@ -57,6 +57,18 @@ final class AlbumFetcher {
                 }
             }
             return Disposables.create()
+        }
+    }
+    
+    func getImage(asset: PHAsset, targetSize: CGSize, options: PHImageRequestOptions) async -> UIImage? {
+        await withCheckedContinuation { continuation in
+            imageManager.requestImage(
+                for: asset,
+                targetSize: PHImageManagerMaximumSize,
+                contentMode: .aspectFit,
+                options: options) { image, _ in
+                    continuation.resume(returning: image)
+                }
         }
     }
 }

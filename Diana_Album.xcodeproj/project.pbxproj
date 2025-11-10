@@ -7,9 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		8B96ABB82EA729B500A9E565 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 8B96ABB72EA729B500A9E565 /* Alamofire */; };
-		8B96ABD52EA7400100A9E565 /* RxCocoa in Frameworks */ = {isa = PBXBuildFile; productRef = 8B96ABD42EA7400100A9E565 /* RxCocoa */; };
-		8B96ABDA2EA7400100A9E565 /* RxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 8B96ABD92EA7400100A9E565 /* RxSwift */; };
+		8BC756EE2EBC7A5E00A52D24 /* RxCocoa in Frameworks */ = {isa = PBXBuildFile; productRef = 8B96ABD42EA7400100A9E565 /* RxCocoa */; };
+		8BC756EF2EBC7A5E00A52D24 /* RxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 8B96ABD92EA7400100A9E565 /* RxSwift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -27,7 +26,6 @@
 
 /* Begin PBXFileReference section */
 		8B96AB972EA717F900A9E565 /* Diana_Album.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Diana_Album.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		8B96AC022EA7685200A9E565 /* XCTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = XCTest.framework; path = Platforms/iPhoneOS.platform/Developer/Library/Frameworks/XCTest.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -56,9 +54,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8B96ABDA2EA7400100A9E565 /* RxSwift in Frameworks */,
-				8B96ABB82EA729B500A9E565 /* Alamofire in Frameworks */,
-				8B96ABD52EA7400100A9E565 /* RxCocoa in Frameworks */,
+				8BC756EF2EBC7A5E00A52D24 /* RxSwift in Frameworks */,
+				8BC756EE2EBC7A5E00A52D24 /* RxCocoa in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -85,7 +82,6 @@
 		8B96ABCE2EA7400100A9E565 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				8B96AC022EA7685200A9E565 /* XCTest.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -111,7 +107,6 @@
 			);
 			name = Diana_Album;
 			packageProductDependencies = (
-				8B96ABB72EA729B500A9E565 /* Alamofire */,
 				8B96ABCF2EA7400100A9E565 /* RxBlocking */,
 				8B96ABD42EA7400100A9E565 /* RxCocoa */,
 				8B96ABD92EA7400100A9E565 /* RxSwift */,
@@ -146,7 +141,6 @@
 			mainGroup = 8B96AB8E2EA717F900A9E565;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				8B96ABB62EA729B500A9E565 /* XCRemoteSwiftPackageReference "Alamofire" */,
 				8B96ABB92EA729D000A9E565 /* XCRemoteSwiftPackageReference "RxSwift" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -391,14 +385,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		8B96ABB62EA729B500A9E565 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 5.10.2;
-			};
-		};
 		8B96ABB92EA729D000A9E565 /* XCRemoteSwiftPackageReference "RxSwift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/ReactiveX/RxSwift.git";
@@ -410,11 +396,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		8B96ABB72EA729B500A9E565 /* Alamofire */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 8B96ABB62EA729B500A9E565 /* XCRemoteSwiftPackageReference "Alamofire" */;
-			productName = Alamofire;
-		};
 		8B96ABCF2EA7400100A9E565 /* RxBlocking */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 8B96ABB92EA729D000A9E565 /* XCRemoteSwiftPackageReference "RxSwift" */;

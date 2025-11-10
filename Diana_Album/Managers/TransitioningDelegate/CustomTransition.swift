@@ -9,7 +9,7 @@ import UIKit
 
 final class CustomTransition: NSObject {
     private let config: TransitionConfiguration
-    private let referenceView: UIView
+    private let referenceView: UIView // Cell의 ContentView
     
     private let presentingTransitionAnimator: PresentingTransitionAnimator
     private let dismissTransitionAnimator: DismissTransitionAnimator

@@ -81,7 +81,7 @@ final class MainViewController: UIViewController, BaseViewController, UIViewCont
             .observe(on: MainScheduler.instance)
             .bind(onNext: { [weak self] isAuth in
                 if isAuth {
-                    self?.viewModel.loadAlbum(mediaType: .image, targetSize: CGSize(width: 200, height: 200))
+                    self?.viewModel.loadAlbum(targetSize: CGSize(width: 200, height: 200))
                 } else {
                     print("권한 거절")
                     self?.showAlbumAccessAlert()
@@ -161,7 +161,7 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
         let frameHeight = scrollView.frame.size.height
         
         if offsetY > contentHeight - frameHeight * 1.2 { // 스크롤 하단 근처
-            viewModel.loadAlbum(mediaType: .image, targetSize: CGSize(width: 200, height: 200))
+            viewModel.loadAlbum(targetSize: CGSize(width: 200, height: 200))
         }
     }
 }

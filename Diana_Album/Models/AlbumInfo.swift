@@ -10,7 +10,7 @@ import Photos
 
 struct AlbumInfo {
     let asset: PHAsset
-    let thumbnail: UIImage?
+    var thumbnail: UIImage?
     let creationDate: Date?
     let mediaType: PHAssetMediaType
 }
