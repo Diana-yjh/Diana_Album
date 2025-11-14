@@ -12,7 +12,7 @@ import UIKit
 final class AlbumFetcher {
     private let imageManager = PHCachingImageManager()
     
-    func fetchAlbumContents(targetSize: CGSize, offset: Int, limit: Int) -> Observable<[AlbumInfo]> {
+    func fetchAlbumContents(offset: Int, limit: Int) -> Observable<[AlbumInfo]> {
         return Observable.create { observer in
             DispatchQueue.global().async {
                 let options = PHFetchOptions()
@@ -37,9 +37,8 @@ final class AlbumFetcher {
                         let asset = fetchResult.object(at: i)
                         group.enter()
                         
-                        
                         self.imageManager.requestImage(for: asset,
-                                                       targetSize: targetSize,
+                                                       targetSize: CGSize(width: asset.pixelWidth / 5, height: asset.pixelHeight / 5),
                                                        contentMode: .aspectFill,
                                                        options: imageOptions) { image, _ in
                             albumInfos.append(AlbumInfo(asset: asset,

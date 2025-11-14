@@ -16,10 +16,10 @@ final class MainViewController: UIViewController, BaseViewController, UIViewCont
     
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
-        let itemSize = (view.bounds.width - 3 * 4) / 4
+        let itemSize = (view.bounds.width - 2 * 2) / 3
         layout.itemSize = CGSize(width: itemSize, height: itemSize)
-        layout.minimumLineSpacing = 4
-        layout.minimumInteritemSpacing = 4
+        layout.minimumLineSpacing = 2
+        layout.minimumInteritemSpacing = 2
         
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.register(AlbumCell.self, forCellWithReuseIdentifier: "AlbumCell")
@@ -59,7 +59,6 @@ final class MainViewController: UIViewController, BaseViewController, UIViewCont
     }
     
     @objc private func appWillEnterForeground() {
-        print("EnterForeground")
         viewModel.checkAlbumAccess()
     }
     
@@ -81,7 +80,7 @@ final class MainViewController: UIViewController, BaseViewController, UIViewCont
             .observe(on: MainScheduler.instance)
             .bind(onNext: { [weak self] isAuth in
                 if isAuth {
-                    self?.viewModel.loadAlbum(targetSize: CGSize(width: 200, height: 200))
+                    self?.viewModel.loadAlbum()
                 } else {
                     print("권한 거절")
                     self?.showAlbumAccessAlert()
@@ -145,7 +144,6 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
         let detailVC = DetailContentViewController(viewModel: .init(albumInfo: albumInfo))
         detailVC.modalPresentationStyle = .custom
         
-        // referenceView: 애니메이션 원점이 될 뷰
         let referenceView = cell.contentView
         
         let config = TransitionConfiguration()
@@ -161,7 +159,7 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
         let frameHeight = scrollView.frame.size.height
         
         if offsetY > contentHeight - frameHeight * 1.2 { // 스크롤 하단 근처
-            viewModel.loadAlbum(targetSize: CGSize(width: 200, height: 200))
+            viewModel.loadAlbum()
         }
     }
 }

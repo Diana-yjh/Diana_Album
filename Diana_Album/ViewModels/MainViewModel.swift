@@ -27,11 +27,11 @@ final class MainViewModel {
         permissionManager.checkPermission()
     }
     
-    func loadAlbum(targetSize: CGSize) {
+    func loadAlbum() {
         guard !isLoading else { return }
         isLoading = true
         
-        albumFetcher.fetchAlbumContents(targetSize: targetSize, offset: currentOffset, limit: pageSize)
+        albumFetcher.fetchAlbumContents(offset: currentOffset, limit: pageSize)
             .subscribe(onNext: { [weak self] newItems in
                 guard let self = self else { return }
                 

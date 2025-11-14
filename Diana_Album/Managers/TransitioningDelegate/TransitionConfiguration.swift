@@ -8,7 +8,7 @@
 import Foundation
 
 struct TransitionConfiguration {
-    var duration: TimeInterval = 0.3
+    var duration: TimeInterval = 0.5
     var panGestureDismissThreshold: CGFloat = 10
     var delay: TimeInterval = 0
     var initialSpringVelocity: CGFloat = 0
