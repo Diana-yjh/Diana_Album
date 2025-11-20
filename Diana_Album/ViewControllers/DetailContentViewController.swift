@@ -155,20 +155,16 @@ class DetailContentViewController: UIViewController, BaseViewController {
     }
     
     func getContentFrame() -> CGRect? {
-        // 1. 이미지의 픽셀 크기
         let imageWidth = CGFloat(viewModel.albumInfo.asset.pixelWidth)
         let imageHeight = CGFloat(viewModel.albumInfo.asset.pixelHeight)
         
-        // 유효성 검사
         guard imageWidth > 0 && imageHeight > 0 else { return nil }
         
         let imageRatio = imageHeight / imageWidth
         
-        // 2. 뷰의 프레임 크기 (DetailContentViewController.view의 크기)
         let viewWidth = view.frame.width
         let viewHeight = view.frame.height
         
-        // 유효성 검사
         guard viewWidth > 0 && viewHeight > 0 else { return nil }
         
         let viewRatio = viewHeight / viewWidth
@@ -178,25 +174,17 @@ class DetailContentViewController: UIViewController, BaseViewController {
         var originX: CGFloat
         var originY: CGFloat
         
-        // 3. Aspect Fit 계산 (비율 비교)
         if imageRatio > viewRatio {
-            // 이미지가 뷰보다 세로로 길다 (세로가 기준)
-            // 이미지의 높이를 뷰의 높이에 맞추고, 너비를 계산
             finalHeight = viewHeight
             finalWidth = finalHeight / imageRatio
         } else {
-            // 이미지가 뷰보다 가로로 길거나 같다 (가로가 기준)
-            // 이미지의 너비를 뷰의 너비에 맞추고, 높이를 계산
             finalWidth = viewWidth
             finalHeight = finalWidth * imageRatio
         }
         
-        // 4. 중앙 정렬 (Center) 위치 계산
-        // 뷰의 크기에서 계산된 이미지 크기를 빼고 2로 나누면 중앙으로 오게 됩니다.
         originX = (viewWidth - finalWidth) / 2
         originY = (viewHeight - finalHeight) / 2
         
-        // 5. 최종 CGRect 반환
         return CGRect(x: originX, y: originY, width: finalWidth, height: finalHeight)
     }
     

@@ -26,35 +26,33 @@ extension PresentingTransitionAnimator: UIViewControllerAnimatedTransitioning {
     func animateTransition(using transitionContext: UIViewControllerContextTransitioning) {
         let container = transitionContext.containerView
         
-        guard let toVC = transitionContext.viewController(forKey: .to),
-              let detailVC = toVC as? DetailContentViewController,
-              let targetImageViewFrame = detailVC.getContentFrame() else {
+        guard let toViewController = transitionContext.viewController(forKey: .to),
+              let detailContentViewController = toViewController as? DetailContentViewController,
+              let targetImageViewFrame = detailContentViewController.getContentFrame() else {
             transitionContext.completeTransition(false)
             return
         }
         
         let startFrame = referenceView.convert(referenceView.bounds, to: container)
         
-        let finalFrame = transitionContext.finalFrame(for: toVC)
-        toVC.view.frame = finalFrame
-        container.addSubview(toVC.view)
-
+        let finalFrame = transitionContext.finalFrame(for: toViewController)
+        toViewController.view.frame = finalFrame
+        container.addSubview(toViewController.view)
+        
         var endFrame: CGRect = container.bounds
         
         let thumbnailImageView = UIImageView() // 추가
         var targetImageView: UIView = UIView()
         
-        if let detailVC = toVC as? DetailContentViewController{
-            targetImageView = detailVC.getDetailContentView() ?? UIView()
-            
-            thumbnailImageView.image = detailVC.getThumbnailView()
-            thumbnailImageView.frame = startFrame
-            targetImageView.alpha = 0
-            endFrame = targetImageView.convert(targetImageViewFrame, to: container)
-        }
+        targetImageView = detailContentViewController.getDetailContentView() ?? UIView()
         
-        toVC.view.alpha = 0
-        referenceView.isHidden = true // 시작 뷰 숨김
+        thumbnailImageView.image = detailContentViewController.getThumbnailView()
+        thumbnailImageView.frame = startFrame
+        targetImageView.alpha = 0
+        endFrame = targetImageView.convert(targetImageViewFrame, to: container)
+        
+        toViewController.view.alpha = 0
+        referenceView.isHidden = true
         
         container.addSubview(thumbnailImageView)
         
@@ -66,8 +64,8 @@ extension PresentingTransitionAnimator: UIViewControllerAnimatedTransitioning {
             
             thumbnailImageView.frame = endFrame
             
-            toVC.view.alpha = 1.0
-            toVC.view.backgroundColor = .white
+            toViewController.view.alpha = 1.0
+            toViewController.view.backgroundColor = .white
             
         } completion: { finished in
             targetImageView.alpha = 1

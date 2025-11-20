@@ -12,6 +12,8 @@ final class MainViewController: UIViewController, BaseViewController, UIViewCont
     var viewModel: MainViewModel
     var disposeBag = DisposeBag()
     
+    var customTransition: CustomTransition?
+    
     private var albumInfos = [AlbumInfo]()
     
     private lazy var collectionView: UICollectionView = {
@@ -139,16 +141,17 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let cell = collectionView.cellForItem(at: indexPath) else { return }
-        let albumInfo = albumInfos[indexPath.item]
-        
-        let detailVC = DetailContentViewController(viewModel: .init(albumInfo: albumInfo))
-        detailVC.modalPresentationStyle = .custom
         
         let referenceView = cell.contentView
         
         let config = TransitionConfiguration()
-        let transition = CustomTransition(config: config, referenceView: referenceView)
-        detailVC.transitioningDelegate = transition
+        customTransition = CustomTransition(config: config, referenceView: referenceView)
+        
+        let albumInfo = albumInfos[indexPath.item]
+        
+        let detailVC = DetailContentViewController(viewModel: .init(albumInfo: albumInfo))
+        detailVC.modalPresentationStyle = .custom
+        detailVC.transitioningDelegate = customTransition
         
         present(detailVC, animated: true, completion: nil)
     }

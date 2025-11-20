@@ -29,8 +29,8 @@ final class DetailContentViewModel {
         options.isSynchronous = true
         options.deliveryMode = .highQualityFormat
         
-        let image = await albumFetcher.getImage(asset: albumInfo.asset, targetSize: PHImageManagerMaximumSize, options: options) ?? UIImage()
-        
+        let image = await albumFetcher.getImage(asset: albumInfo.asset, options: options) ?? UIImage()
+        print(image.size)
         return image
     }
 }

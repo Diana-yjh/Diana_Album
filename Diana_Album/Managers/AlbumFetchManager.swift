@@ -59,7 +59,7 @@ final class AlbumFetcher {
         }
     }
     
-    func getImage(asset: PHAsset, targetSize: CGSize, options: PHImageRequestOptions) async -> UIImage? {
+    func getImage(asset: PHAsset, options: PHImageRequestOptions) async -> UIImage? {
         await withCheckedContinuation { continuation in
             imageManager.requestImage(
                 for: asset,

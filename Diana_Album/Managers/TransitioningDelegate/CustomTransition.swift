@@ -15,6 +15,8 @@ final class CustomTransition: NSObject {
     private let dismissTransitionAnimator: DismissTransitionAnimator
     
     private var presentationController: UIPresentationController?
+    
+    private var currentTranslationX: CGFloat = 0
     private var currentTranslationY: CGFloat = 0
     
     init(config: TransitionConfiguration = TransitionConfiguration(), referenceView: UIView) {
@@ -51,57 +53,57 @@ extension CustomTransition: UIViewControllerTransitioningDelegate {
     
     // Interactive animator 객체가 있는지 확인(Dismiss)
     func interactionControllerForDismissal(using animator: any UIViewControllerAnimatedTransitioning) -> (any UIViewControllerInteractiveTransitioning)? {
-        return nil
+        return dismissTransitionAnimator
     }
     
     // Presented: 표시 될 ViewController, Presenting: 표시를 요청한 ViewController
-//    func presentationController(forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController) -> UIPresentationController? {
-//        let presentationController = UIPresentationController(
-//            presentedViewController: presented,
-//            presenting: source
-//        )
-//        
-//        let panGestureRecognizer = UIPanGestureRecognizer(
-//            target: self,
-//            action: #selector(handlePanGesture(_:))
-//        )
-//        
-//        presented.view.addGestureRecognizer(panGestureRecognizer)
-//        
-//        self.presentationController = presentationController
-//        
-//        return presentationController
-//    }
+    func presentationController(forPresented presented: UIViewController, presenting: UIViewController?, source: UIViewController) -> UIPresentationController? {
+        let presentationController = UIPresentationController(
+            presentedViewController: presented,
+            presenting: source
+        )
+        
+        let panGestureRecognizer = UIPanGestureRecognizer(
+            target: self,
+            action: #selector(handlePanGesture(_:))
+        )
+        
+        presented.view.addGestureRecognizer(panGestureRecognizer)
+        
+        self.presentationController = presentationController
+        
+        return presentationController
+    }
     
     @objc
     private func handlePanGesture(_ gestureRecognizer: UIPanGestureRecognizer) {
-//        guard let presentedViewController = presentationController?.presentedViewController else {
-//            return
-//        }
-//        
-//        switch gestureRecognizer.state {
-//        case .changed:
-//            let translation = gestureRecognizer.translation(in: presentedViewController.view)
-//            // 아래로 끌 때만 적용하려면 translation.y > 0 체크
-//            presentedViewController.view.transform = CGAffineTransform(translationX: 0, y: translation.y)
-//            currentTranslationY = translation.y
-//            // 다음 프레임은 이번 프레임 이후 이동만 받게 리셋
-//            gestureRecognizer.setTranslation(.zero, in: presentedViewController.view)
-//            
-//        case .ended, .cancelled:
-//            presentedViewController.view.alpha = 1
-//            if currentTranslationY > config.panGestureDismissThreshold {
-//                presentedViewController.dismiss(animated: true, completion: nil)
-//            }
-//            else {
-//                currentTranslationY = 0
-//                
-//                UIView.animate(withDuration: 0.1) {
-//                    presentedViewController.view.transform = .identity
-//                }
-//            }
-//        default:
-//            break
-//        }
+        guard let presentedViewController = presentationController?.presentedViewController else {
+            return
+        }
+        
+        switch gestureRecognizer.state {
+        case .changed:
+            let translation = gestureRecognizer.translation(in: presentedViewController.view)
+            
+            presentedViewController.view.transform = CGAffineTransform(translationX: translation.x, y: translation.y)
+            currentTranslationX = translation.x
+            currentTranslationY = translation.y
+            presentedViewController.view.backgroundColor = UIColor(white: 1.0, alpha: 1.0 - (abs(currentTranslationY) / (presentedViewController.view.frame.height / 2)))
+        case .ended, .cancelled:
+            if currentTranslationY > config.panGestureDismissThreshold {
+                presentedViewController.dismiss(animated: true, completion: nil)
+            } else {
+                presentedViewController.view.backgroundColor = UIColor(white: 1.0, alpha: 1.0)
+                
+                currentTranslationX = 0
+                currentTranslationY = 0
+                
+                UIView.animate(withDuration: 0.1) {
+                    presentedViewController.view.transform = .identity
+                }
+            }
+        default:
+            break
+        }
     }
 }
