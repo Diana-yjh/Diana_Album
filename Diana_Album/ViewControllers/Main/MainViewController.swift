@@ -149,11 +149,19 @@ extension MainViewController: UICollectionViewDelegate, UICollectionViewDataSour
         
         let albumInfo = albumInfos[indexPath.item]
         
-        let detailVC = DetailContentViewController(viewModel: .init(albumInfo: albumInfo))
-        detailVC.modalPresentationStyle = .custom
-        detailVC.transitioningDelegate = customTransition
-        
-        present(detailVC, animated: true, completion: nil)
+        if albumInfo.mediaType == .video {
+            let detailVideoViewController = DetailVideoViewController(viewModel: .init(albumInfo: albumInfo))
+            detailVideoViewController.modalPresentationStyle = .custom
+            detailVideoViewController.transitioningDelegate = customTransition
+            
+            present(detailVideoViewController, animated: true, completion: nil)
+        } else {
+            let detailImageViewController = DetailImageViewController(viewModel: .init(albumInfo: albumInfo))
+            detailImageViewController.modalPresentationStyle = .custom
+            detailImageViewController.transitioningDelegate = customTransition
+            
+            present(detailImageViewController, animated: true, completion: nil)
+        }
     }
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {

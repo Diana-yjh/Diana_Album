@@ -27,7 +27,7 @@ extension PresentingTransitionAnimator: UIViewControllerAnimatedTransitioning {
         let container = transitionContext.containerView
         
         guard let toViewController = transitionContext.viewController(forKey: .to),
-              let detailContentViewController = toViewController as? DetailContentViewController,
+              let detailContentViewController = toViewController as? (UIViewController & DetailTransitioningProtocol),
               let targetImageViewFrame = detailContentViewController.getContentFrame() else {
             transitionContext.completeTransition(false)
             return

@@ -36,7 +36,7 @@ extension DismissTransitionAnimator: UIViewControllerAnimatedTransitioning {
 extension DismissTransitionAnimator: UIViewControllerInteractiveTransitioning {
     func startInteractiveTransition(_ transitionContext: any UIViewControllerContextTransitioning) {
         guard let fromViewController = transitionContext.viewController(forKey: .from),
-              let detailContentViewController = fromViewController as? DetailContentViewController else {
+              let detailContentViewController = fromViewController as? (UIViewController & DetailTransitioningProtocol) else {
             transitionContext.completeTransition(false)
             return
         }

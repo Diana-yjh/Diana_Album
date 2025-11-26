@@ -70,4 +70,15 @@ final class AlbumFetcher {
                 }
         }
     }
+    
+    func getVideo(asset: PHAsset, options: PHVideoRequestOptions) async -> AVPlayerItem {
+        await withCheckedContinuation { continuation in
+            imageManager.requestPlayerItem(forVideo: asset, options: options) { [weak self] playerItem, info in
+                
+                guard let self = self, let playerItem = playerItem else { return }
+                
+                continuation.resume(returning: playerItem)
+            }
+        }
+    }
 }

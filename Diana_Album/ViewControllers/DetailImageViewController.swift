@@ -1,5 +1,5 @@
 //
-//  DetailContentViewController.swift
+//  DetailImageViewController.swift
 //  Diana_Album
 //
 //  Created by Yejin Hong on 10/23/25.
@@ -8,8 +8,8 @@
 import UIKit
 import RxSwift
 
-class DetailContentViewController: UIViewController, BaseViewController {
-    var viewModel: DetailContentViewModel
+class DetailImageViewController: UIViewController, BaseViewController, DetailTransitioningProtocol {
+    var viewModel: DetailImageViewModel
     var imageView: UIImageView = UIImageView()
     var imageScrollView: UIScrollView = UIScrollView()
     var backButton: UIButton = UIButton()
@@ -48,7 +48,7 @@ class DetailContentViewController: UIViewController, BaseViewController {
         }
     }
     
-    init(viewModel: DetailContentViewModel) {
+    init(viewModel: DetailImageViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
         
@@ -75,10 +75,10 @@ class DetailContentViewController: UIViewController, BaseViewController {
         imageScrollView.addSubview(imageView)
         
         backButton.translatesAutoresizingMaskIntoConstraints = false
-        backButton.setImage(UIImage(named: "chevron.backward"), for: .normal)
-        backButton.backgroundColor = .black
-        backButton.tintColor = .white
-        backButton.layer.cornerRadius = 10
+        backButton.setImage(UIImage(systemName: "chevron.backward")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
+        backButton.backgroundColor = .white
+        backButton.tintColor = .black
+        backButton.layer.cornerRadius = 15
         backButton.layer.masksToBounds = true
         view.addSubview(backButton)
         
@@ -197,7 +197,7 @@ class DetailContentViewController: UIViewController, BaseViewController {
     }
 }
 
-extension DetailContentViewController: UIScrollViewDelegate {
+extension DetailImageViewController: UIScrollViewDelegate {
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
         return imageView
     }

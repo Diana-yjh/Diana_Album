@@ -10,7 +10,7 @@ import RxCocoa
 import Photos
 import UIKit
 
-final class MainViewModel {
+final class MainViewModel: BaseViewModel {
     private let permissionManager = AlbumPermissionManager()
     private let albumFetcher = AlbumFetcher()
     

@@ -1,5 +1,5 @@
 //
-//  DetailContentViewModel.swift
+//  DetailImageViewModel.swift
 //  Diana_Album
 //
 //  Created by Yejin Hong on 10/23/25.
@@ -10,18 +10,14 @@ import RxSwift
 import UIKit
 import Photos
 
-final class DetailContentViewModel {
+final class DetailImageViewModel: BaseViewModel {
     private let albumFetcher = AlbumFetcher()
+    
     var albumInfo: AlbumInfo
     var thumbnail: UIImage = UIImage()
-    var isTouched = BehaviorRelay<Bool>(value: false)
     
     init(albumInfo: AlbumInfo) {
         self.albumInfo = albumInfo
-    }
-    
-    func setTouhced(_ touched: Bool) {
-        isTouched.accept(!touched)
     }
     
     func fetchOriginalImage() async -> UIImage? {
@@ -30,7 +26,7 @@ final class DetailContentViewModel {
         options.deliveryMode = .highQualityFormat
         
         let image = await albumFetcher.getImage(asset: albumInfo.asset, options: options) ?? UIImage()
-        print(image.size)
+        
         return image
     }
 }
