@@ -7,15 +7,21 @@
 
 import UIKit
 import Photos
+import RxSwift
+import RxCocoa
 
 class DetailVideoViewModel: BaseViewModel {
     private var albumFetcher = AlbumFetcher()
     
     var albumInfo: AlbumInfo
-    var isPlaying: Bool = true
+    var isPlayingRelay = BehaviorRelay<Bool>(value: false)
     
     init(albumInfo: AlbumInfo) {
         self.albumInfo = albumInfo
+    }
+    
+    func isPlaying(_ bool: Bool) {
+        isPlayingRelay.accept(bool)
     }
     
     func fetchOriginalVideo() async -> AVPlayerItem {

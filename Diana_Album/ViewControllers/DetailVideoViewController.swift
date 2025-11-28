@@ -19,6 +19,7 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
     var slider: UISlider = UISlider()
     var playButton: UIButton = UIButton()
     var backButton: UIButton = UIButton()
+    let bottomStackView: UIStackView = UIStackView()
     
     private var avPlayer = AVPlayer()
     private var avPlayerLayer = AVPlayerLayer()
@@ -72,22 +73,25 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
         backButton.layer.masksToBounds = true
         view.addSubview(backButton)
         
+        bottomStackView.translatesAutoresizingMaskIntoConstraints = false
+        bottomStackView.backgroundColor = .white
+        bottomStackView.layer.cornerRadius = 25
+        bottomStackView.clipsToBounds = true
+        view.addSubview(bottomStackView)
+        
         playButton.translatesAutoresizingMaskIntoConstraints = false
         playButton.setImage(UIImage(systemName: "pause.fill")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
         playButton.backgroundColor = .white
         playButton.tintColor = .black
-        playButton.layer.cornerRadius = 25
-        playButton.layer.masksToBounds = true
-        view.addSubview(playButton)
+        bottomStackView.addSubview(playButton)
         
         slider.translatesAutoresizingMaskIntoConstraints = false
         slider.minimumValue = 0
         slider.maximumValue = Float(viewModel.albumInfo.asset.duration)
         slider.value = 0
         slider.backgroundColor = .white
-        slider.layer.cornerRadius = 10
         slider.tintColor = .black
-        view.addSubview(slider)
+        bottomStackView.addSubview(slider)
         
         slider.addTarget(self, action: #selector(sliderValueChanged(_:)), for: .valueChanged)
         
@@ -102,15 +106,20 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
             backButton.widthAnchor.constraint(equalToConstant: 50),
             backButton.heightAnchor.constraint(equalToConstant: 50),
             
-            playButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10),
-            playButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            playButton.topAnchor.constraint(equalTo: bottomStackView.topAnchor),
+            playButton.bottomAnchor.constraint(equalTo: bottomStackView.bottomAnchor),
+            playButton.leadingAnchor.constraint(equalTo: bottomStackView.leadingAnchor),
             playButton.widthAnchor.constraint(equalToConstant: 50),
-            playButton.heightAnchor.constraint(equalToConstant: 50),
             
-            slider.bottomAnchor.constraint(equalTo: playButton.safeAreaLayoutGuide.topAnchor, constant: -10),
-            slider.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
-            slider.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
-            slider.heightAnchor.constraint(equalToConstant: 50),
+            slider.topAnchor.constraint(equalTo: bottomStackView.topAnchor),
+            slider.bottomAnchor.constraint(equalTo: bottomStackView.bottomAnchor),
+            slider.leadingAnchor.constraint(equalTo: playButton.trailingAnchor, constant: 10),
+            slider.trailingAnchor.constraint(equalTo: bottomStackView.trailingAnchor, constant: -30),
+            
+            bottomStackView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
+            bottomStackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -30),
+            bottomStackView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
+            bottomStackView.heightAnchor.constraint(equalToConstant: 50)
         ])
         
         loadTask = Task { [weak self] in
@@ -125,17 +134,7 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
                 self.avPlayerLayer.frame = self.videoView.bounds
                 self.avPlayer.play()
                 
-                self.timeObserver = self.avPlayer.addPeriodicTimeObserver(
-                    forInterval: CMTime(seconds: 0.1, preferredTimescale: 600),
-                    queue: .main
-                ) { [weak self] time in
-                    guard let self = self else { return }
-                    
-                    if self.slider.isTracking { return }
-                    
-                    let currentSeconds = CMTimeGetSeconds(time)
-                    self.slider.value = Float(currentSeconds)
-                }
+                self.viewModel.isPlaying(true)
             }
         }
     }
@@ -159,6 +158,31 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
         centerImage()
     }
     
+    private func observePlayerTime(interval: TimeInterval = 0.1) -> Observable<Float> {
+        return Observable.create { [weak self] observer in
+            guard let self = self else {
+                observer.onCompleted()
+                return Disposables.create()
+            }
+            
+            let cmInterval = CMTime(seconds: interval, preferredTimescale: 600)
+            
+            let token = self.avPlayer.addPeriodicTimeObserver(
+                forInterval: cmInterval,
+                queue: .main
+            ) { time in
+                let seconds = CMTimeGetSeconds(time)
+                observer.onNext(Float(seconds))
+            }
+            
+            return Disposables.create { [weak self] in
+                if let self = self {
+                    self.avPlayer.removeTimeObserver(token)
+                }
+            }
+        }
+    }
+    
     func bind() {
         backButton.rx.tap
             .throttle(.milliseconds(500), scheduler: MainScheduler.instance)
@@ -168,18 +192,74 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
             .disposed(by: disposeBag)
         
         playButton.rx.tap
-            .throttle(.milliseconds(500), scheduler: MainScheduler.instance)
-            .subscribe(onNext: { [weak self] in
-                guard let self = self else { return }
-                if self.viewModel.isPlaying {
-                    self.avPlayer.pause()
-                    self.playButton.setImage(UIImage(systemName: "play.fill")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
-                    self.viewModel.isPlaying = false
-                } else {
-                    self.avPlayer.play()
-                    self.playButton.setImage(UIImage(systemName: "pause.fill")?.withConfiguration(UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)), for: .normal)
-                    self.viewModel.isPlaying = true
+            .withLatestFrom(viewModel.isPlayingRelay.asObservable())
+            .map { !$0 }
+            .bind(to: viewModel.isPlayingRelay)
+            .disposed(by: disposeBag)
+        
+        observePlayerTime(interval: 0.1)
+            .observe(on: MainScheduler.instance)
+            .withUnretained(self)
+            .subscribe(onNext: { vc, seconds in
+                if vc.slider.isTracking { return }
+                vc.slider.value = seconds
+                
+                if seconds >= Float(vc.viewModel.albumInfo.asset.duration) {
+                    vc.viewModel.isPlaying(false)
+                    vc.avPlayer.pause()
+                    vc.avPlayer.seek(to: .zero)
+                    vc.slider.value = .zero
                 }
+            })
+            .disposed(by: disposeBag)
+        
+        viewModel.isPlayingRelay
+            .distinctUntilChanged()
+            .withUnretained(self)
+            .subscribe(onNext: { vc, isPlaying in
+                if isPlaying {
+                    vc.avPlayer.play()
+                    vc.playButton.setImage(
+                        UIImage(systemName: "pause.fill")?.withConfiguration(
+                            UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+                        ),
+                        for: .normal
+                    )
+                } else {
+                    vc.avPlayer.pause()
+                    vc.playButton.setImage(
+                        UIImage(systemName: "play.fill")?.withConfiguration(
+                            UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+                        ),
+                        for: .normal
+                    )
+                }
+            })
+            .disposed(by: disposeBag)
+        
+        slider.rx.controlEvent([.touchDown])
+            .withUnretained(self)
+            .subscribe(onNext: { vc, _ in
+                vc.avPlayer.pause()
+                vc.viewModel.isPlaying(false)
+            })
+            .disposed(by: disposeBag)
+        
+        slider.rx.controlEvent([.touchUpOutside, .touchUpInside])
+            .withUnretained(self)
+            .subscribe(onNext: { vc, _ in
+                vc.avPlayer.play()
+                vc.viewModel.isPlaying(true)
+            })
+            .disposed(by: disposeBag)
+        
+        
+        slider.rx.value
+            .distinctUntilChanged()
+            .withUnretained(self)
+            .subscribe(onNext: { vc, value in
+                let time = CMTime(seconds: Double(value), preferredTimescale: 600)
+                vc.avPlayer.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
             })
             .disposed(by: disposeBag)
     }
@@ -226,6 +306,7 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
         return videoView
     }
     
+    
     private func centerImage() {
         let scrollViewSize = videoScrollView.bounds.size
         let imageViewSize = videoView.frame.size
@@ -250,12 +331,6 @@ class DetailVideoViewController: UIViewController, BaseViewController, DetailTra
             toleranceBefore: .zero,
             toleranceAfter: .zero
         )
-    }
-    
-    deinit {
-        if let timeObserver = timeObserver {
-            avPlayer.removeTimeObserver(timeObserver)
-        }
     }
 }
 
